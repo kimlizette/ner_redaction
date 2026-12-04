@@ -155,13 +155,47 @@ print(result.review_required)    # True if residual corporate cues or ambiguous 
 print(result.to_audit_dict())    # JSON-serialisable DSAR audit summary
 ```
 
-### 4. Run Unit Tests
+### 4. Launch the Interactive Gradio Web Demo
+
+Run the Gradio UI locally (auto-detects `./output_distil/model-best` if trained, or falls back to `en_core_web_sm`):
+
+```bash
+pip install -e ".[demo]"
+python app.py
+```
+
+You can also point the demo to a specific model directory or spaCy package:
+
+```bash
+NER_REDACTION_MODEL=./output_distil/model-best python app.py
+```
+
+**Deploy free on Hugging Face Spaces:**
+1. Create a new **Gradio** Space on [Hugging Face Spaces](https://huggingface.co/spaces).
+2. Upload `app.py`, `pyproject.toml`, `LICENSE`, and `src/` (or sync from GitHub), and add a `requirements.txt` for the Space containing:
+   ```text
+   gradio>=4.44.0
+   spacy>=3.7.0
+   https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+   -e .
+   ```
+   *(Or set `NER_REDACTION_MODEL` to your fine-tuned DistilRoBERTa model uploaded to Hugging Face Hub.)*
+
+### 5. Run Unit Tests
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 # Or, after `pip install -e .`:
 python3 -m unittest discover -s tests -v
 ```
+
+### 6. Publish a Release to PyPI
+
+This repository includes an automated PyPI **Trusted Publishing** workflow ([`.github/workflows/publish.yml`](.github/workflows/publish.yml)) that tests, builds (`sdist` + `wheel`), validates with `twine check`, and publishes automatically without storing API tokens:
+
+1. Register `kimlizette/ner_redaction` as a Trusted Publisher on [PyPI](https://pypi.org/manage/account/publishing/) (and optionally [TestPyPI](https://test.pypi.org/manage/account/publishing/)) with workflow `publish.yml` and environment `pypi` (`testpypi`).
+2. Bump `version` in [`pyproject.toml`](pyproject.toml) and [`src/ner_redaction/__init__.py`](src/ner_redaction/__init__.py) and update [`CHANGELOG.md`](CHANGELOG.md).
+3. Test first via **Actions → Publish to PyPI → Run workflow (`testpypi`)**, then create a GitHub Release (e.g., `v0.1.0`) to publish live to PyPI.
 
 ---
 
@@ -170,7 +204,8 @@ python3 -m unittest discover -s tests -v
 ```text
 ner_redaction/
 ├── .github/workflows/
-│   └── ci.yml                           # Automated unit tests, CLI & notebook checks
+│   ├── ci.yml                           # Automated unit tests, CLI & notebook checks
+│   └── publish.yml                      # Automated TestPyPI / PyPI Trusted Publishing workflow
 ├── assets/
 │   ├── confusion_matrix.png             # Normalised DistilRoBERTa confusion matrix (test set)
 │   ├── eda_org_wordcloud.png            # Most frequent ORG tokens in CoNLL-2003
@@ -181,9 +216,12 @@ ner_redaction/
 │   ├── features.py                      # Shared lexical/orthographic NER features (CRF & SVM)
 │   └── redactor.py                      # Span redaction, consistent pseudonyms, HITL flags & CLI
 ├── tests/
+│   ├── test_app.py                      # Unit tests for Gradio demo UI helpers
 │   └── test_redactor.py                 # Unit tests for feature extraction & redaction pipeline
+├── app.py                               # Interactive Gradio web demo (local / Hugging Face Spaces)
+├── CHANGELOG.md                         # Release history
 ├── project.ipynb                        # Full exploratory analysis, training & benchmarking notebook
-├── pyproject.toml                       # Packaging metadata, optional extras & `ner-redact` CLI
+├── pyproject.toml                       # PyPI packaging metadata, optional extras & `ner-redact` CLI
 ├── requirements.txt                     # Flat dependency list for notebook reproduction
 ├── .gitignore
 ├── LICENSE

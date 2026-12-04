@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,11 @@ name = "ner-redaction"
 version = "0.1.0"
 description = "Corporate entity (ORG) NER feature extraction and auditable GDPR/DSAR text redaction utilities."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "kimlizette" },
+]
 requires-python = ">=3.10"
 keywords = [
     "nlp",
@@ -22,15 +26,21 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Text Processing :: Linguistic",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/kimlizette/ner_redaction"
+Repository = "https://github.com/kimlizette/ner_redaction"
+Issues = "https://github.com/kimlizette/ner_redaction/issues"
+Changelog = "https://github.com/kimlizette/ner_redaction/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 spacy = [
@@ -38,6 +48,10 @@ spacy = [
 ]
 transformers = [
     "spacy[transformers]>=3.7.0",
+]
+demo = [
+    "gradio>=4.44.0",
+    "spacy>=3.7.0",
 ]
 train = [
     "datasets>=2.18.0",
@@ -55,8 +69,10 @@ train = [
     "wordcloud>=1.9.3",
 ]
 dev = [
+    "build>=1.2.0",
     "pytest>=8.0.0",
     "ruff>=0.4.0",
+    "twine>=5.0.0",
 ]
 
 [project.scripts]
