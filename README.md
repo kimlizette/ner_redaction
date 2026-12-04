@@ -1,5 +1,6 @@
 # Scalable Corporate Entity Redaction (NER) for GDPR & DSAR Audits
 
+[![Live Demo](https://img.shields.io/badge/🤗%20Hugging%20Face-Live%20Demo-FFD21E?logoColor=black)](https://huggingface.co/spaces/kimlizette/ner-redaction-demo)
 [![PyPI version](https://img.shields.io/pypi/v/ner-redaction)](https://pypi.org/project/ner-redaction/)
 [![CI](https://github.com/kimlizette/ner_redaction/actions/workflows/ci.yml/badge.svg)](https://github.com/kimlizette/ner_redaction/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
@@ -9,6 +10,8 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 An end-to-end Named Entity Recognition (NER) benchmark and installable Python library (`ner-redaction`) for identifying and masking third-party corporate client names (`ORG`) in unstructured text to support **Data Subject Access Request (DSAR)** and **UK GDPR** compliance workflows.
+
+> **Try it live (in-browser, privacy-first):** [ner-redaction-demo on Hugging Face Spaces](https://huggingface.co/spaces/kimlizette/ner-redaction-demo) — runs Transformer NER locally in WebAssembly so no text leaves your browser.
 
 ---
 
@@ -158,30 +161,21 @@ print(result.review_required)    # True if residual corporate cues or ambiguous 
 print(result.to_audit_dict())    # JSON-serialisable DSAR audit summary
 ```
 
-### 4. Launch the Interactive Gradio Web Demo
+### 4. Interactive Web Demos (Live & Local)
 
-Run the Gradio UI locally (auto-detects `./output_distil/model-best` if trained, or falls back to `en_core_web_sm`):
+- **Live in-browser demo (Hugging Face Spaces):** [huggingface.co/spaces/kimlizette/ner-redaction-demo](https://huggingface.co/spaces/kimlizette/ner-redaction-demo) — powered by [`docs/index.html`](docs/index.html) and Transformers.js (`Xenova/bert-base-NER` running locally in WebAssembly; zero server cost, no text leaves the browser).
+- **Local Gradio UI** (auto-detects `./output_distil/model-best` if trained, or falls back to `en_core_web_sm`):
 
 ```bash
 pip install -e ".[demo]"
 python app.py
 ```
 
-You can also point the demo to a specific model directory or spaCy package:
+You can also point the local Gradio demo to a specific model directory or spaCy package:
 
 ```bash
 NER_REDACTION_MODEL=./output_distil/model-best python app.py
 ```
-
-**Deploy free on Hugging Face Spaces:**
-1. Create a new **Gradio** Space on [Hugging Face Spaces](https://huggingface.co/spaces).
-2. Upload [`app.py`](app.py) and a `requirements.txt` for the Space containing:
-   ```text
-   gradio>=4.44.0
-   ner-redaction[spacy]>=0.1.0
-   https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-   ```
-   *(Or set `NER_REDACTION_MODEL` to your fine-tuned DistilRoBERTa model uploaded to Hugging Face Hub.)*
 
 ### 5. Run Unit Tests
 
@@ -213,6 +207,8 @@ ner_redaction/
 │   ├── eda_org_wordcloud.png            # Most frequent ORG tokens in CoNLL-2003
 │   ├── eda_tag_distribution.png         # Class imbalance across NER tags
 │   └── efficiency_privacy_frontier.png  # ORG F1-score vs. end-to-end latency (test set)
+├── docs/
+│   └── index.html                       # Static in-browser Transformers.js demo (HF Spaces / GH Pages)
 ├── src/ner_redaction/
 │   ├── __init__.py                      # Public package exports & version
 │   ├── features.py                      # Shared lexical/orthographic NER features (CRF & SVM)

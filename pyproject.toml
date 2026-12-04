@@ -38,6 +38,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/kimlizette/ner_redaction"
+Demo = "https://huggingface.co/spaces/kimlizette/ner-redaction-demo"
 Repository = "https://github.com/kimlizette/ner_redaction"
 Issues = "https://github.com/kimlizette/ner_redaction/issues"
 Changelog = "https://github.com/kimlizette/ner_redaction/blob/main/CHANGELOG.md"

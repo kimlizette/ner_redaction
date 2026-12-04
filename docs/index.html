@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDPR / DSAR Corporate Entity Redaction — ner-redaction</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --org: #ef4444;
+      --per: #3b82f6;
+      --loc: #f59e0b;
+      --misc: #a855f7;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: #10b981;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 680px;
+    }
+
+    .links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: border-color 0.15s ease;
+    }
+
+    .pill-link:hover {
+      border-color: var(--accent);
+    }
+
+    .status-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 180px;
+      max-width: 320px;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.2s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      resize: vertical;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+      font-size: 0.95rem;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .controls-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tag-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      font: inherit;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+      font-weight: 500;
+      font-size: 0.82rem;
+      padding: 6px 11px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .output-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-height: 84px;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .ent {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+      margin: 0 1px;
+    }
+
+    .ent small {
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.9;
+      letter-spacing: 0.03em;
+    }
+
+    .ent-ORG { background: rgba(239, 68, 68, 0.22); border: 1px solid var(--org); color: #fecaca; }
+    .ent-PER { background: rgba(59, 130, 246, 0.22); border: 1px solid var(--per); color: #bfdbfe; }
+    .ent-LOC { background: rgba(245, 158, 11, 0.22); border: 1px solid var(--loc); color: #fde68a; }
+    .ent-MISC { background: rgba(168, 85, 247, 0.22); border: 1px solid var(--misc); color: #e9d5ff; }
+
+    .banner {
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .banner.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .banner.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .banner ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+
+    pre {
+      margin: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      max-height: 240px;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Scalable Corporate Entity Redaction (GDPR / DSAR)</h1>
+        <p class="subtitle">
+          In-browser Transformer NER (<code>Xenova/bert-base-NER</code>, CoNLL-2003) paired with
+          <strong>ner-redaction</strong> pseudonymisation (<code>[ORG_1]</code>, <code>[ORG_2]</code>),
+          human-in-the-loop compliance flags, and JSON audit logs. All inference runs locally in your browser—no text leaves your device.
+        </p>
+      </div>
+      <div class="links">
+        <a class="pill-link" href="https://github.com/kimlizette/ner_redaction" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="pill-link" href="https://pypi.org/project/ner-redaction/" target="_blank" rel="noopener">PyPI: ner-redaction</a>
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <div id="model-status">Loading CoNLL-2003 Transformer NER model in browser (cached after first load)...</div>
+      <div class="progress-wrap"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Input & Controls -->
+      <div class="card">
+        <h2>DSAR Document / Email Text</h2>
+        <textarea id="input-text" placeholder="Paste unstructured text containing corporate client names...">I am writing to request a DSAR covering all correspondence between Microsoft, the University of Hull, and Microsoft regarding my account.</textarea>
+
+        <div>
+          <div class="muted" style="margin-bottom: 6px;">Entity types to redact:</div>
+          <div class="controls-row">
+            <label><input type="checkbox" class="label-cb" value="ORG" checked /><span class="tag-dot" style="background: var(--org)"></span>ORG</label>
+            <label><input type="checkbox" class="label-cb" value="PER" /><span class="tag-dot" style="background: var(--per)"></span>PER</label>
+            <label><input type="checkbox" class="label-cb" value="LOC" /><span class="tag-dot" style="background: var(--loc)"></span>LOC</label>
+            <label><input type="checkbox" class="label-cb" value="MISC" /><span class="tag-dot" style="background: var(--misc)"></span>MISC</label>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <label><input type="checkbox" id="consistent-cb" checked /> Consistent pseudonyms (<code>[ORG_1]</code>)</label>
+          <label><input type="checkbox" id="hitl-cb" checked /> Human-in-the-loop compliance checks</label>
+        </div>
+
+        <div class="btn-row">
+          <button id="run-btn" class="btn-primary" disabled>Loading Model...</button>
+          <span id="latency-badge" class="muted"></span>
+        </div>
+
+        <div>
+          <div class="muted" style="margin-bottom: 6px;">Sample DSAR Requests:</div>
+          <div class="btn-row">
+            <button class="btn-secondary sample-btn" data-sample="0">Microsoft &amp; University of Hull</button>
+            <button class="btn-secondary sample-btn" data-sample="1">Repeated Bank &amp; Holdings</button>
+            <button class="btn-secondary sample-btn" data-sample="2">GDPR Audit + London (HITL)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Outputs -->
+      <div class="card">
+        <h2>Detected Entities</h2>
+        <div id="highlighted-out" class="output-box muted">Click "Redact Entities" once the model finishes loading.</div>
+
+        <h2>
+          Redacted Output
+          <button id="copy-redacted-btn" class="btn-secondary">Copy</button>
+        </h2>
+        <div id="redacted-out" class="output-box muted">—</div>
+
+        <div id="review-banner" class="banner muted">Compliance review status will appear here.</div>
+
+        <h2>
+          DSAR Audit Summary (Raw PII Omitted)
+          <button id="copy-audit-btn" class="btn-secondary">Copy JSON</button>
+        </h2>
+        <pre id="audit-out">{}</pre>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
+
+    // Use Hugging Face Hub CDN directly in browser
+    env.allowLocalModels = false;
+
+    const SAMPLES = [
+      "I am writing to request a DSAR covering all correspondence between Microsoft, the University of Hull, and Microsoft regarding my account.",
+      "Please provide every email exchanged with Acme Holdings Ltd. and Barclays Bank involving Jane Smith. Note that Barclays Bank confirmed the transfer last month.",
+      "Under UK GDPR Article 15, please disclose internal audit notes referencing Great British Energy, Reuters Newsroom, and our London office."
+    ];
+
+    const CORPORATE_CUE_RE = /\b(?:Ltd\.?|Limited|Inc\.?|Corp\.?|Corporation|PLC|LLC|LLP|GmbH|Bank|Group|Holdings|University)\b/gi;
+
+    const statusEl = document.getElementById("model-status");
+    const progressEl = document.getElementById("progress-fill");
+    const runBtn = document.getElementById("run-btn");
+    const inputEl = document.getElementById("input-text");
+    const highlightedEl = document.getElementById("highlighted-out");
+    const redactedEl = document.getElementById("redacted-out");
+    const reviewEl = document.getElementById("review-banner");
+    const auditEl = document.getElementById("audit-out");
+    const latencyEl = document.getElementById("latency-badge");
+
+    let nerPipeline = null;
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /**
+     * Merge WordPiece IOB2 token predictions into clean character spans aligned with `text`.
+     */
+    function mergeTokensToSpans(text, rawTokens) {
+      const grouped = [];
+      let current = null;
+
+      for (const tok of rawTokens) {
+        const rawLabel = tok.entity || tok.entity_group || "O";
+        if (rawLabel === "O") {
+          if (current) { grouped.push(current); current = null; }
+          continue;
+        }
+        const isBegin = rawLabel.startsWith("B-");
+        const label = rawLabel.replace(/^[BI]-/, "");
+        const word = tok.word || "";
+        const isSubword = word.startsWith("##");
+        const cleanPiece = isSubword ? word.slice(2) : word;
+
+        const consecutive = current && (tok.index === current.lastIndex + 1);
+        if (current && current.label === label && consecutive && (!isBegin || isSubword)) {
+          current.pieces.push({ piece: cleanPiece, isSubword });
+          current.lastIndex = tok.index;
+          if (tok.end != null) current.end = tok.end;
+        } else {
+          if (current) grouped.push(current);
+          current = {
+            label,
+            pieces: [{ piece: cleanPiece, isSubword }],
+            lastIndex: tok.index,
+            start: tok.start ?? null,
+            end: tok.end ?? null,
+          };
+        }
+      }
+      if (current) grouped.push(current);
+
+      // Align spans to exact character offsets inside `text`
+      const spans = [];
+      let cursor = 0;
+      const lowerText = text.toLowerCase();
+
+      for (const g of grouped) {
+        if (g.start != null && g.end != null && g.end > g.start && g.start >= cursor) {
+          spans.push({
+            text: text.slice(g.start, g.end),
+            label: g.label,
+            start_char: g.start,
+            end_char: g.end,
+          });
+          cursor = g.end;
+          continue;
+        }
+
+        // Sequential piece matching fallback when tokenizer omits offsets
+        let spanStart = -1;
+        let spanEnd = -1;
+        let localCursor = cursor;
+        let ok = true;
+
+        for (const { piece } of g.pieces) {
+          if (!piece) continue;
+          const idx = lowerText.indexOf(piece.toLowerCase(), localCursor);
+          if (idx === -1 || idx - localCursor > 40) {
+            ok = false;
+            break;
+          }
+          if (spanStart === -1) spanStart = idx;
+          spanEnd = idx + piece.length;
+          localCursor = spanEnd;
+        }
+
+        if (ok && spanStart !== -1 && spanEnd > spanStart) {
+          spans.push({
+            text: text.slice(spanStart, spanEnd),
+            label: g.label,
+            start_char: spanStart,
+            end_char: spanEnd,
+          });
+          cursor = spanEnd;
+        }
+      }
+      return spans;
+    }
+
+    /**
+     * Mirror of ner_redaction.redactor.redact_spans in JS.
+     */
+    function redactSpans(text, spans, targetLabels, consistentMapping, flagUnredactedCues) {
+      const targetSet = new Set(targetLabels);
+      const sorted = [...spans].sort((a, b) => a.start_char - b.start_char || a.end_char - b.end_char);
+
+      const selected = [];
+      let lastEnd = -1;
+      for (const s of sorted) {
+        if (!targetSet.has(s.label)) continue;
+        if (s.start_char < 0 || s.end_char > text.length || s.start_char >= s.end_char) continue;
+        if (s.start_char < lastEnd) continue;
+        selected.push(s);
+        lastEnd = s.end_char;
+      }
+
+      const placeholderMap = new Map();
+      const counters = {};
+      const replacements = [];
+
+      for (const s of selected) {
+        const key = `${s.label}::${s.text.trim().toLowerCase()}`;
+        let placeholder;
+        if (consistentMapping && placeholderMap.has(key)) {
+          placeholder = placeholderMap.get(key);
+        } else {
+          counters[s.label] = (counters[s.label] || 0) + 1;
+          placeholder = `[${s.label}_${counters[s.label]}]`;
+          if (consistentMapping) placeholderMap.set(key, placeholder);
+        }
+        replacements.push({ span: s, placeholder });
+      }
+
+      let redacted = text;
+      for (let i = replacements.length - 1; i >= 0; i--) {
+        const { span, placeholder } = replacements[i];
+        redacted = redacted.slice(0, span.start_char) + placeholder + redacted.slice(span.end_char);
+      }
+
+      const reviewReasons = [];
+      if (flagUnredactedCues) {
+        const cues = [...new Set((redacted.match(CORPORATE_CUE_RE) || []))].sort();
+        if (cues.length > 0) {
+          reviewReasons.push(`Residual corporate cue(s) remain unredacted: ${cues.join(", ")}`);
+        }
+        const locNames = [...new Set(sorted.filter(s => s.label === "LOC").map(s => s.text))].sort();
+        if (locNames.length > 0) {
+          reviewReasons.push(`LOC entity detected (verify not an organisation/brand name): ${locNames.join(", ")}`);
+        }
+      }
+
+      return {
+        redacted_text: redacted,
+        redacted_count: replacements.length,
+        redacted_entities: replacements.map(({ span, placeholder }) => ({
+          text: span.text,
+          label: span.label,
+          start_char: span.start_char,
+          end_char: span.end_char,
+          placeholder,
+        })),
+        review_required: reviewReasons.length > 0,
+        review_reasons: reviewReasons,
+      };
+    }
+
+    function renderHighlighted(text, spans) {
+      if (!text) return "";
+      const sorted = [...spans].sort((a, b) => a.start_char - b.start_char);
+      let html = "";
+      let cursor = 0;
+      for (const s of sorted) {
+        if (s.start_char < cursor || s.end_char > text.length) continue;
+        html += escapeHtml(text.slice(cursor, s.start_char));
+        html += `<span class="ent ent-${escapeHtml(s.label)}">${escapeHtml(text.slice(s.start_char, s.end_char))}<small>${escapeHtml(s.label)}</small></span>`;
+        cursor = s.end_char;
+      }
+      html += escapeHtml(text.slice(cursor));
+      return html;
+    }
+
+    async function runRedaction() {
+      const text = inputEl.value;
+      if (!text.trim() || !nerPipeline) return;
+
+      runBtn.disabled = true;
+      runBtn.textContent = "Running NER...";
+
+      try {
+        const targetLabels = [...document.querySelectorAll(".label-cb:checked")].map(el => el.value);
+        const consistent = document.getElementById("consistent-cb").checked;
+        const hitl = document.getElementById("hitl-cb").checked;
+
+        const t0 = performance.now();
+        const raw = await nerPipeline(text, { ignore_labels: ["O"] });
+        const elapsed = performance.now() - t0;
+
+        const spans = mergeTokensToSpans(text, raw);
+        const audit = redactSpans(
+          text,
+          spans,
+          targetLabels.length ? targetLabels : ["ORG"],
+          consistent,
+          hitl
+        );
+
+        highlightedEl.classList.remove("muted");
+        highlightedEl.innerHTML = renderHighlighted(text, spans);
+
+        redactedEl.classList.remove("muted");
+        redactedEl.textContent = audit.redacted_text;
+
+        reviewEl.classList.remove("muted", "ok", "warn");
+        if (audit.review_required) {
+          reviewEl.classList.add("warn");
+          reviewEl.innerHTML =
+            `<strong>Compliance Status: Human-in-the-Loop Review Recommended</strong><br/>` +
+            `Redacted <strong>${audit.redacted_count}</strong> entity mention(s). Verify before DSAR release:` +
+            `<ul>${audit.review_reasons.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`;
+        } else {
+          reviewEl.classList.add("ok");
+          reviewEl.innerHTML =
+            `<strong>Compliance Status: Ready for Automated Disclosure</strong><br/>` +
+            `Redacted <strong>${audit.redacted_count}</strong> entity mention(s) with no residual corporate cues or ambiguous <code>LOC</code> entities detected.`;
+        }
+
+        auditEl.textContent = JSON.stringify(audit, null, 2);
+        latencyEl.textContent = `In-browser inference: ${elapsed.toFixed(1)} ms`;
+      } catch (err) {
+        reviewEl.classList.remove("muted", "ok");
+        reviewEl.classList.add("warn");
+        reviewEl.textContent = `Error running inference: ${err.message}`;
+      } finally {
+        runBtn.disabled = false;
+        runBtn.textContent = "Redact Entities";
+      }
+    }
+
+    runBtn.addEventListener("click", runRedaction);
+
+    document.querySelectorAll(".sample-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        inputEl.value = SAMPLES[Number(btn.dataset.sample)];
+        if (nerPipeline) runRedaction();
+      });
+    });
+
+    document.getElementById("copy-redacted-btn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(redactedEl.textContent || "");
+    });
+
+    document.getElementById("copy-audit-btn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(auditEl.textContent || "");
+    });
+
+    // Initialise Transformers.js NER pipeline on load
+    (async () => {
+      try {
+        nerPipeline = await pipeline("token-classification", "Xenova/bert-base-NER", {
+          progress_callback: (info) => {
+            if (info.status === "progress" && typeof info.progress === "number") {
+              progressEl.style.width = `${Math.round(info.progress)}%`;
+              statusEl.textContent = `Downloading ${info.file || "model"} (${Math.round(info.progress)}%)...`;
+            } else if (info.status === "ready") {
+              progressEl.style.width = "100%";
+            }
+          },
+        });
+        progressEl.style.width = "100%";
+        statusEl.textContent = "Model ready: Xenova/bert-base-NER (CoNLL-2003, running locally in WebAssembly).";
+        runBtn.disabled = false;
+        runBtn.textContent = "Redact Entities";
+        await runRedaction();
+      } catch (err) {
+        statusEl.textContent = `Failed to load model: ${err.message}`;
+      }
+    })();
+  </script>
+</body>
+</html>
