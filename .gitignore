@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated data, spaCy binaries, configs & model weights
+*.spacy
+base_config.cfg
+bert_config.cfg
+distil_config.cfg
+distil_config_final.cfg
+output/
+output_bert/
+output_distil/
+models/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
