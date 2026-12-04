@@ -1,5 +1,6 @@
 # Scalable Corporate Entity Redaction (NER) for GDPR & DSAR Audits
 
+[![PyPI version](https://img.shields.io/pypi/v/ner-redaction)](https://pypi.org/project/ner-redaction/)
 [![CI](https://github.com/kimlizette/ner_redaction/actions/workflows/ci.yml/badge.svg)](https://github.com/kimlizette/ner_redaction/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![spaCy](https://img.shields.io/badge/spaCy-3.7%2B-09A3D5?logo=spacy&logoColor=white)
@@ -107,24 +108,26 @@ Redacted:
 
 ### 1. Install the Library
 
+Install directly from [PyPI](https://pypi.org/project/ner-redaction/):
+
+```bash
+# Core redaction & feature extraction library (lightweight, zero heavy deps)
+pip install ner-redaction
+
+# With spaCy or Transformer inference support
+pip install "ner-redaction[spacy]"
+pip install "ner-redaction[transformers]"
+
+# With the interactive Gradio web demo
+pip install "ner-redaction[demo]"
+```
+
+Or install locally from source (including notebook training dependencies):
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-
-# Core redaction & feature extraction library (lightweight, zero heavy deps)
-pip install -e .
-
-# With spaCy / Transformer inference support
-pip install -e ".[transformers]"
-
-# Full environment for running the training & benchmarking notebook
 pip install -e ".[train]"
-```
-
-You can also install directly from GitHub:
-
-```bash
-pip install "ner-redaction[spacy] @ git+https://github.com/kimlizette/ner_redaction.git"
 ```
 
 ### 2. Run Experiments & Train Models
@@ -172,12 +175,11 @@ NER_REDACTION_MODEL=./output_distil/model-best python app.py
 
 **Deploy free on Hugging Face Spaces:**
 1. Create a new **Gradio** Space on [Hugging Face Spaces](https://huggingface.co/spaces).
-2. Upload `app.py`, `pyproject.toml`, `LICENSE`, and `src/` (or sync from GitHub), and add a `requirements.txt` for the Space containing:
+2. Upload [`app.py`](app.py) and a `requirements.txt` for the Space containing:
    ```text
    gradio>=4.44.0
-   spacy>=3.7.0
+   ner-redaction[spacy]>=0.1.0
    https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-   -e .
    ```
    *(Or set `NER_REDACTION_MODEL` to your fine-tuned DistilRoBERTa model uploaded to Hugging Face Hub.)*
 
